@@ -2,6 +2,23 @@
 
 All notable changes to the Fabric 1.21.11 generator are recorded in this file.
 
+## 2026.3-1.0.12.3-beta
+
+### Changed
+
+- Plugin credits now include Milbe2686.
+
+### Fixed
+
+- Dimension portal generation now emits a complete 1.21.11 `PortalShape` implementation instead
+  of extracting a class body at generation time, and portal creation records the generated POI.
+- Teleporter and villager-profession code now use `PointOfInterestHelper`; villager professions use
+  the 1.21.11 six-argument `VillagerProfession` constructor without trade-set entries.
+- Sign wood types register their sign blocks through Fabric's `addSupportedBlock`.
+- Tree features and configured trees use the 1.21.11 `force_dirt` and `dirt_provider` schema
+  instead of the later replacement schema.
+- Generated wood-type and teleporter classes place their imports before the compressed class body.
+
 ## 2026.3-1.0.12.2-beta
 
 ### Changed

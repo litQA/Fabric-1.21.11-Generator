@@ -55,7 +55,10 @@ modules with `javap`. The verification covered, among others:
 - `SavedDataType`, `ItemInput`, `Recipe#assemble`;
 - `PayloadTypeRegistry`, `KeyBindingHelper`, `EntityModelLayerRegistry`, `ParticleFactoryRegistry`,
   `ItemGroupEvents`, `FuelRegistryEvents`, `ServerWorldEvents`,
-  `ServerEntityWorldChangeEvents`, `PlayerLookup`, `FluidRenderHandlerRegistry`.
+  `ServerEntityWorldChangeEvents`, `PlayerLookup`, `FluidRenderHandlerRegistry`;
+- `PortalShape`/`PortalForcer`, `PointOfInterestHelper`, the six-argument
+  `VillagerProfession` constructor, `WoodTypeBuilder`/`addSupportedBlock`, and the 1.21.11
+  `TreeConfiguration` schema (`force_dirt` plus `dirt_provider`).
 
 ## 5. Acceptance builds
 
@@ -69,7 +72,10 @@ Four representative workspaces were generated and built with Gradle:
 | 4 | Passed | Client starts; armour, items and custom models verified |
 
 The acceptance builds exercise blocks, items, tools, armour, crops, custom models, GUIs, menus,
-variables, configurations, fluids, world generation, procedures and triggers.
+variables, configurations, fluids, world generation, procedures and triggers. The portal,
+villager-profession and tree changes were additionally checked against the mapped 1.21.11 APIs and
+the generator validation suite; a dedicated in-game portal/village scenario remains recommended for
+release sign-off.
 
 ## 6. Runtime checks
 
@@ -85,9 +91,9 @@ variables, configurations, fluids, world generation, procedures and triggers.
 | Item | Value |
 |---|---|
 | Archive | `build/dist/generator-fabric-1.21.11.zip` |
-| Size | 1,238,240 bytes |
+| Size | 1,240,324 bytes |
 | Entries | 2000 |
-| SHA-256 | `615DE1E91EBF10BBB2C6BF22D7B1992481F183A8BFA23F26D9316480B6BDF569` |
+| SHA-256 | `79D7C7E627DE8A53778CA24E7A42CA746EF3236D91EC87D02EAEDF899197FA9D` |
 | License | CC BY-NC 4.0 |
 
 All wrapper files in the plugin and generated workspace template use the official public Gradle
