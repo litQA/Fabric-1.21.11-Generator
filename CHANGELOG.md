@@ -1,6 +1,18 @@
 # Changelog
 
-All notable changes to the Fabric 1.21.11 generator are recorded in this file.
+All notable changes to the Minecraft Fabric 1.21.11 generator are recorded in this file.
+
+## 2026.3-1.0.13.30-beta
+
+## Changes
+
+- MCreator compatibility now starts at the 2026.3 release API build `202600348716` and retains the
+  `202600399999` upper bound.
+- Plugin name, description, author and credits now match the project data standard.
+- Generated projects use Java 25, Fabric Loom 1.19 and Gradle 9.9.2.
+- Plugin and workspace wrappers use Gradle 9.9.2 with the public distribution URL.
+- Static validation, build metadata checks, documentation and the migration report were aligned with
+  the 2026.3 release baseline.
 
 ## 2026.3-1.0.12.3-beta
 

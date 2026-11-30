@@ -1,19 +1,21 @@
 # Release Verification Checklist
 
-This checklist is used to verify a packaged generator on a clean MCreator installation before
-release. Complete every section and record the result.
+This checklist is used to verify a packaged generator on a clean MCreator 2026.3 release (build
+48716) installation before release. Complete every section and record the result.
 
 ## 1. Installation
 
 - [ ] Close MCreator.
 - [ ] Copy `build/dist/generator-fabric-1.21.11.zip` to the MCreator `plugins` directory.
-- [ ] Start MCreator and confirm the generator appears under **Generator: Fabric 1.21.11**.
+- [ ] Start MCreator and confirm the generator appears under **Generator: Minecraft Fabric 1.21.11**.
+- [ ] Confirm the plugin reports API compatibility from `202600348716` through `202600399999`.
 - [ ] Create a new workspace with the generator; confirm the workspace opens without errors.
 - [ ] Confirm **Generate code** completes and the project base is copied.
 
 ## 2. Generated project
 
-- [ ] `gradle build` completes without compilation errors.
+- [ ] `gradle build` completes without compilation errors on JDK 25.
+- [ ] The generated wrapper uses Gradle 9.9.2 and the project uses Loom 1.19.
 - [ ] `runClient` starts and reaches the main menu.
 - [ ] Create a new world; confirm chunk generation and registry loading complete.
 - [ ] Enter the world; confirm no crash report is produced.
@@ -38,7 +40,7 @@ release. Complete every section and record the result.
 ## 4. Distribution checks
 
 - [ ] Archive contains `plugin.json`, `LICENSE`, `NOTICE.md` and the generator directories.
-- [ ] `plugin.json` version matches the release version.
+- [ ] `plugin.json` version matches the release version and supports the 2026.3 release API.
 - [ ] Archive SHA-256 matches the release record.
 - [ ] License and attribution files are present.
 
@@ -46,13 +48,13 @@ release. Complete every section and record the result.
 
 | Item | Value |
 |---|---|
-| Release version | |
-| Archive SHA-256 | |
-| MCreator version | |
-| Windows version | |
-| Java version | |
+| Release version | `2026.3-1.0.13.30-beta` |
+| Archive SHA-256 | `B332AE4F0EF4DB1000ACC144E612D58D12EFDC3A9E33BE1B21AF5B73A1B377BD` |
+| MCreator version | 2026.3.48716 |
+| Windows version | Windows 11 |
+| Java version | 25 |
 | Tester | |
 | Date | |
-| Result | Pass / Fail |
+| Result | Pending |
 
 Record any failed check with the console log, the affected element and the generated file path.

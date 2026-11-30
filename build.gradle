@@ -10,8 +10,18 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 def pluginVersion = providers.gradleProperty("pluginVersion").get()
 def mcVersion = providers.gradleProperty("mcVersion").get()
+def mcreatorVersion = providers.gradleProperty("mcreatorVersion").get()
 def fabricApiVersion = providers.gradleProperty("fabricApiVersion").get()
 def fabricLoaderVersion = providers.gradleProperty("fabricLoaderVersion").get()
+def fabricLoomVersion = providers.gradleProperty("fabricLoomVersion").get()
+def gradleVersion = providers.gradleProperty("gradleVersion").get()
+
+def mcreatorParts = mcreatorVersion.split("\\.")
+if (mcreatorParts.length != 3) {
+    throw new GradleException("mcreatorVersion must use year.minor.build format: ${mcreatorVersion}")
+}
+def mcreatorApiVersion = (mcreatorParts[0] + mcreatorParts[1].padLeft(3, "0")
+        + mcreatorParts[2].padLeft(5, "0")).toLong()
 def archiveName = "generator-fabric-${mcVersion}.zip"
 
 group = "net.mcreator.generator.fabric"
@@ -64,12 +74,22 @@ tasks.register("checkPluginResources") {
             fatal("plugin.json info.version '${json.info?.version}' != gradle.properties pluginVersion '${pluginVersion}'")
         }
         def supported = (json.supportedversions ?: []).collect { it as long }
-        if (!supported.contains(202600344621L)) {
-            fatal("plugin.json supportedversions ${supported} does not include 202600344621 (MCreator 2026.3.44621)")
+        if (!supported.contains(mcreatorApiVersion)) {
+            fatal("plugin.json supportedversions ${supported} does not include ${mcreatorApiVersion} (MCreator ${mcreatorVersion})")
         }
-        def infoName = json.info?.name ?: ""
-        if (!infoName.contains(mcVersion)) {
-            fatal("plugin.json info.name '${infoName}' does not mention Minecraft ${mcVersion}")
+        def expectedName = "Minecraft Fabric ${mcVersion} Generator"
+        if (json.info?.name != expectedName) {
+            fatal("plugin.json info.name '${json.info?.name}' != '${expectedName}'")
+        }
+        def expectedDescription = "Fabric generator for Minecraft ${mcVersion}"
+        if (json.info?.description != expectedDescription) {
+            fatal("plugin.json info.description '${json.info?.description}' != '${expectedDescription}'")
+        }
+        if (json.info?.author != "LitQA") {
+            fatal("plugin.json info.author must be 'LitQA'")
+        }
+        if (!(json.info?.credits ?: "").contains("Moegirl Deepseek")) {
+            fatal("plugin.json info.credits must retain the data-table attribution")
         }
 
         // --- generator layout ------------------------------------------------
@@ -137,8 +157,26 @@ tasks.register("checkPluginResources") {
         if (!modJsonText.contains(">=${fabricLoaderVersion}")) {
             fatal("fabric.mod.json template must depend on fabricloader >=${fabricLoaderVersion}")
         }
-        if (!modJsonText.contains('"java": ">=21"')) {
-            fatal("fabric.mod.json template must require java >=21 (Minecraft 1.21.11 runtime is Java 21)")
+        if (!modJsonText.contains('"java": ">=25"')) {
+            fatal("fabric.mod.json template must require java >=25 for the data-table output runtime")
+        }
+
+        def mixinJson = new File(generatorDir, "templates/modbase/mixin.json.ftl")
+        if (!mixinJson.isFile() || !mixinJson.getText("UTF-8").contains('"JAVA_25"')) {
+            fatal("mixin.json template must declare compatibilityLevel JAVA_25")
+        }
+
+        def workspaceBuild = new File(resources, "fabric-${mcVersion}/workspacebase/build.gradle")
+        if (!workspaceBuild.isFile()) {
+            fatal("workspacebase/build.gradle is missing")
+        }
+        def workspaceText = workspaceBuild.getText("UTF-8")
+        if (!workspaceText.contains("id 'net.fabricmc.fabric-loom-remap' version '${fabricLoomVersion}'")) {
+            fatal("workspace must use fabric-loom-remap ${fabricLoomVersion}")
+        }
+        if (!workspaceText.contains("it.options.release = 25")
+                || !workspaceText.contains("JavaVersion.VERSION_25")) {
+            fatal("workspace must compile for Java 25")
         }
 
         // 1.21.11 is obfuscated: Loom runs the dev environment in the "named" namespace, so the
@@ -161,10 +199,12 @@ tasks.register("checkPluginResources") {
         if (!new File(resources, "NOTICE.md").isFile()) {
             fatal("NOTICE.md with upstream attribution is required")
         }
-        def publicDistributionUrl = 'distributionUrl=https\\://services.gradle.org/distributions/gradle-9.8.0-bin.zip'
+        def publicDistributionUrl = "distributionUrl=https\\://services.gradle.org/distributions/gradle-${gradleVersion}-bin.zip"
         def wrapperFiles = [
-            "plugin wrapper"  : new File(project.rootDir, "gradle/wrapper/gradle-wrapper.properties"),
-            "workspace wrapper": new File(resources, "fabric-${mcVersion}/workspacebase/gradle/wrapper/gradle-wrapper.properties")
+            "plugin wrapper"          : new File(project.rootDir, "gradle/wrapper/gradle-wrapper.properties"),
+            "workspace wrapper"       : new File(resources, "fabric-${mcVersion}/workspacebase/gradle/wrapper/gradle-wrapper.properties"),
+            "datapack base wrapper"   : new File(resources, "fabric-${mcVersion}-base/datapack/workspacebase/gradle/wrapper/gradle-wrapper.properties"),
+            "neoforge base wrapper"   : new File(resources, "fabric-${mcVersion}-base/neoforge/workspacebase/gradle/wrapper/gradle-wrapper.properties")
         ]
         wrapperFiles.each { label, wrapperFile ->
             if (!wrapperFile.isFile()) {

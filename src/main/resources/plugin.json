@@ -2,14 +2,14 @@
   "id": "generator-fabric-1.21.11",
   "weight": 10,
   "supportedversions": [
-    202600344621,
+    202600348716,
     202600399999
   ],
   "info": {
-    "name": "Fabric 1.21.11 Generator",
-    "version": "2026.3-1.0.12.3-beta",
-    "description": "Fabric generator for Minecraft 1.21.11.",
-    "author": "Fabric 1.21.11 Generator contributors",
-    "credits": "Goldorion, Pylo, Milbe2686 and contributors."
+    "name": "Minecraft Fabric 1.21.11 Generator",
+    "version": "2026.3-1.0.13.30-beta",
+    "description": "Fabric generator for Minecraft 1.21.11",
+    "author": "LitQA",
+    "credits": "Thanks Moegirl Deepseek for assistance. Based on the official Fabric-Generator-MCreator project."
   }
 }

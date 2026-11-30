@@ -10,15 +10,19 @@ evaluate future upgrades.
 
 | Item | Value |
 |---|---|
+| MCreator | 2026.3.48716 |
 | Minecraft | 1.21.11 |
-| Java runtime (generated mods) | Java 21 |
+| Java runtime (generated mods) | Java 25 |
 | Java runtime (plugin build) | JDK 25 |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.141.6 |
-| Fabric Loom | 1.14 (remap variant) |
-| Gradle | 9.8.0 |
+| Fabric Loom | 1.19 (remap variant) |
+| Gradle | 9.9.2 |
 | Mappings | Mojang official mappings, named development namespace |
-| MCreator plugin API | `supportedversions: [202600344621, 202600399999]` |
+| MCreator plugin API | `supportedversions: [202600348716, 202600399999]` |
+
+The API range starts at the MCreator 2026.3 release build and covers later 2026.3 patch builds. The
+2026.3 EAP API build `202600344621` is no longer accepted.
 
 ## 3. Source trees
 
@@ -38,7 +42,7 @@ exist in 1.21.11.
 ## 4. Repository layout
 
 ```
-plugin/
+plugin-branch-2026.3/
   build.gradle                 resource build, checks and packaging
   gradle.properties            version and toolchain properties
   src/main/resources/
@@ -77,13 +81,13 @@ The plugin is a resource-only MCreator generator:
 
 ## 6. Version invariants
 
-- Generated mods target Java 21 and Fabric Loader 0.20.1 or newer.
+- Generated mods target Java 25 and Fabric Loader 0.20.1 or newer.
 - The access widener uses the `named` namespace because Minecraft 1.21.11 is still an obfuscated
   release; Loom runs the development environment in the named namespace.
 - Data-pack format is `94.1` (minimum and maximum).
-- The Gradle wrapper uses the official Gradle distribution URL. A local distribution can be selected
-  for offline development by passing an explicit archive to `tools/set-gradle-distribution.ps1`;
-  generated workspace templates always keep the public URL.
+- The Gradle wrapper uses Gradle 9.9.2 and the official distribution URL. A local distribution can be
+  selected for offline development by passing an explicit archive to
+  `tools/set-gradle-distribution.ps1`; generated workspace templates always keep the public URL.
 
 ## 7. Related documents
 
@@ -93,3 +97,4 @@ The plugin is a resource-only MCreator generator:
 - `05-TEST-REPORT.md` — validation report
 - `06-KNOWN-LIMITATIONS.md` — known limitations and roadmap
 - `07-RELEASE-VERIFICATION.md` — release verification checklist
+- `MIGRATION-REPORT.md` — EAP-to-release migration record

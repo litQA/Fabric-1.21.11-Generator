@@ -3,9 +3,9 @@
 ## 1. Scope
 
 The generator adapts the Fabric-Generator-MCreator 26.1.2 tree to Minecraft 1.21.11 and the MCreator
-2026.3 plugin API, with 1.21.8 behaviour used where the 26.x implementation depends on APIs that do
-not exist in 1.21.11. This document summarises the structural decisions and the compatibility
-adjustments applied to the templates.
+2026.3 release plugin API (build 48716), with 1.21.8 behaviour used where the 26.x implementation
+depends on APIs that do not exist in 1.21.11. This document summarises the structural decisions and
+the compatibility adjustments applied to the templates.
 
 ## 2. Structure
 
@@ -16,20 +16,20 @@ adjustments applied to the templates.
 | Base-layer imports | `datapack` and `neoforge` imported from the entry generator; their `procedures` and `triggers` are excluded so Fabric implementations are authoritative |
 | Java models | `java_models.key: mojmap-1.21.x` |
 | Workspace base | `workspacebase/` copied into every generated project; `subversion` invalidates stale copies |
-| Distribution | Resource-only ZIP built by `plugin/build.gradle`; no compiled plugin classes |
+| Distribution | Resource-only ZIP built by `plugin-branch-2026.3/build.gradle`; no compiled plugin classes |
 
 ## 3. Build and runtime versions
 
-- Generated projects use Java 21, Fabric Loader 0.20.1 and Fabric API 0.141.6.
+- Generated projects use Java 25, Fabric Loader 0.20.1 and Fabric API 0.141.6.
 - The plugin itself is built with JDK 25.
-- Fabric Loom 1.14 is configured with Mojang official mappings and the remap variant of the Loom
+- Fabric Loom 1.19 is configured with Mojang official mappings and the remap variant of the Loom
   plugin because Minecraft 1.21.11 is an obfuscated release.
 - The access widener header uses the `named` namespace; an `official` header is rejected by Loom with
   `Namespace mismatch, expected named got official`.
 - Data-pack format is `94.1`; resource-pack format is handled by MCreator's workspace generation.
-- The Gradle wrapper uses the official public distribution URL. For offline development,
-  `tools/set-gradle-distribution.ps1` can switch only the plugin project to a caller-supplied local
-  archive; generated workspace templates always keep the public URL.
+- The Gradle wrapper uses Gradle 9.9.2 and the official public distribution URL. For offline
+  development, `tools/set-gradle-distribution.ps1` can switch only the plugin project to a
+  caller-supplied local archive; generated workspace templates always keep the public URL.
 
 ## 4. Compatibility adjustments
 
@@ -84,12 +84,13 @@ travel, world load/unload and command parameters. NeoForge-only implementations 
 
 `workspacebase/build.gradle` provides:
 
-- Loom 1.14 with Mojang mappings and the remap namespace;
+- Loom 1.19 with Mojang mappings and the remap namespace;
 - Fabric Loader and Fabric API dependencies;
 - an access-widener namespace migration guard;
 - conditional Forge Config API Port and Night Config dependencies when a configuration element is
   generated;
-- Java 21 release/toolchain settings;
+- Java 25 release/toolchain settings;
+- a Mixin compatibility level of `JAVA_25`;
 - the `mcreator.gradle` include;
 - mixin refmaps named `<modid>.refmap.json`, matching the generated `mixins.json` and production
   export requirements;

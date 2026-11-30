@@ -2,9 +2,9 @@
 
 ## 1. Scope
 
-Validation covers the generator resources, template rendering, template references, archive
-structure and generated-project acceptance builds for Minecraft 1.21.11 with Fabric Loader 0.20.1 and
-Fabric API 0.141.6.
+Validation covers the generator resources, template parsing, template references, archive structure
+and packaging for Minecraft 1.21.11 with Fabric Loader 0.20.1, Fabric API 0.141.6 and MCreator 2026.3
+release (build 48716).
 
 ## 2. Environment
 
@@ -12,11 +12,12 @@ Fabric API 0.141.6.
 |---|---|
 | Operating system | Windows 11 |
 | Plugin build JDK | 25 |
-| Generated-mod JDK | 21 |
-| Gradle | 9.8.0 |
-| Fabric Loom | 1.14 (remap) |
+| Generated-mod JDK target | 25 |
+| Gradle | 9.9.2 |
+| Fabric Loom | 1.19 (remap) |
 | Minecraft | 1.21.11 |
 | Mappings | Mojang official, named namespace |
+| MCreator API | `[202600348716, 202600399999]` |
 | Plugin archive | `build/dist/generator-fabric-1.21.11.zip` |
 
 ## 3. Static validation
@@ -28,7 +29,8 @@ The `PluginValidator` tool parses every generator resource and checks:
 - `#include` and `@addTemplate` resolution;
 - definition-to-template references;
 - forbidden 26.x-only API usage;
-- plugin metadata, build invariants, access-widener namespace, wrapper configuration and license.
+- plugin metadata, build invariants, access-widener namespace, wrapper configuration, Java 25 and
+  license.
 
 Result:
 
@@ -47,7 +49,7 @@ plugin.
 ## 4. API verification
 
 API signatures were verified against the mapped Minecraft 1.21.11 jar and the Fabric API 0.141.6
-modules with `javap`. The verification covered, among others:
+modules with `javap` during the 1.21.11 baseline work. The verification covered, among others:
 
 - `BlockBehaviour` light and interaction hooks;
 - `AbstractWidget`/`AbstractButton`/`AbstractSliderButton` render methods;
@@ -60,55 +62,56 @@ modules with `javap`. The verification covered, among others:
   `VillagerProfession` constructor, `WoodTypeBuilder`/`addSupportedBlock`, and the 1.21.11
   `TreeConfiguration` schema (`force_dirt` plus `dirt_provider`).
 
+The MCreator 2026.3 EAP-to-release change did not require template API edits. This release changes
+the API compatibility floor, Java target, Loom version and Gradle wrapper.
+
 ## 5. Acceptance builds
 
-Four representative workspaces were generated and built with Gradle:
+No new generated-project acceptance build or runtime session was run for
+`2026.3-1.0.13.30-beta`. The available automation verified resources, metadata and packaging only.
+The previous four-workspace acceptance results belong to `2026.3-1.0.12.3-beta` and its Java 21,
+Loom 1.14, Gradle 9.8.0 toolchain; they are historical evidence, not sign-off for this release.
 
-| Test workspace | Build | Runtime |
-|---|---|---|
-| 1 | Passed | Client starts; world creation and item/block rendering verified |
-| 2 | Passed | Client starts; block placement and configuration loading verified |
-| 3 | Passed | Client starts; crops, cross models and screens verified |
-| 4 | Passed | Client starts; armour, items and custom models verified |
-
-The acceptance builds exercise blocks, items, tools, armour, crops, custom models, GUIs, menus,
-variables, configurations, fluids, world generation, procedures and triggers. The portal,
-villager-profession and tree changes were additionally checked against the mapped 1.21.11 APIs and
-the generator validation suite; a dedicated in-game portal/village scenario remains recommended for
-release sign-off.
+Release sign-off requires a clean MCreator 2026.3 installation, one generated workspace build and the
+runtime checks in `07-RELEASE-VERIFICATION.md`.
 
 ## 6. Runtime checks
 
-- World creation and chunk generation complete without registry errors.
-- Player variables and world/map variables persist correctly.
-- Block entities are registered before placement and do not raise null-type exceptions.
-- Transparent blocks, plants and fluids use the correct render layer.
-- Armour equipment layers and inventory models render correctly.
-- Custom item and block models resolve their textures.
+Runtime checks are pending user verification on the release toolchain. The checks below must be
+completed before the release is marked stable:
+
+- world creation and chunk generation complete without registry errors;
+- player variables and world/map variables persist correctly;
+- block entities are registered before placement and do not raise null-type exceptions;
+- transparent blocks, plants and fluids use the correct render layer;
+- armour equipment layers and inventory models render correctly;
+- custom item and block models resolve their textures.
 
 ## 7. Distribution
 
 | Item | Value |
 |---|---|
 | Archive | `build/dist/generator-fabric-1.21.11.zip` |
-| Size | 1,240,324 bytes |
+| Size | 1,243,353 bytes |
 | Entries | 2000 |
-| SHA-256 | `79D7C7E627DE8A53778CA24E7A42CA746EF3236D91EC87D02EAEDF899197FA9D` |
+| SHA-256 | `B332AE4F0EF4DB1000ACC144E612D58D12EFDC3A9E33BE1B21AF5B73A1B377BD` |
 | License | CC BY-NC 4.0 |
 
-All wrapper files in the plugin and generated workspace template use the official public Gradle
-distribution URL. The packaged archive contains no local drive path, `file:///` URL or
+All wrapper files in the plugin and the three workspace templates use the official public Gradle
+9.9.2 distribution URL. The packaged archive contains no local drive path, `file:///` URL or
 `Reference resources` reference in its text resources.
 
 ## 8. Validation commands
 
+From `plugin-branch-2026.3`:
+
 ```powershell
-.\plugin\gradlew.bat -p plugin build packagePlugin --offline --no-daemon --console=plain
-pwsh -NoProfile -File .\plugin\tools\validate.ps1
-pwsh -NoProfile -File .\plugin\tools\check-archive.ps1
+.\gradlew.bat build packagePlugin --offline --no-daemon --console=plain
+pwsh -NoProfile -File .\tools\validate.ps1
+pwsh -NoProfile -File .\tools\check-archive.ps1
 ```
 
 ## 9. Known constraints
 
-Known limitations and roadmap items are listed in `06-KNOWN-LIMITATIONS.md`. They do not affect the
-acceptance-build results above.
+Known limitations and roadmap items are listed in `06-KNOWN-LIMITATIONS.md`. They remain relevant to
+the pending release verification.

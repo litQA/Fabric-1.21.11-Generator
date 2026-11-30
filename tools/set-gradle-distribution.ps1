@@ -39,7 +39,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $pluginDir = Split-Path -Parent $PSScriptRoot
-$publicUrl = 'https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip'
+$publicUrl = 'https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip'
 
 if ($Mode -eq 'Local') {
     if (-not $LocalZip) {
@@ -86,6 +86,14 @@ if ($TargetScope -in @('Workspace', 'All')) {
     $wrapperTargets += @{
         Label = 'workspace template'
         Path  = Join-Path $pluginDir "src\main\resources\fabric-$McVersion\workspacebase\gradle\wrapper\gradle-wrapper.properties"
+    }
+    $wrapperTargets += @{
+        Label = 'datapack base wrapper'
+        Path  = Join-Path $pluginDir "src\main\resources\fabric-$McVersion-base\datapack\workspacebase\gradle\wrapper\gradle-wrapper.properties"
+    }
+    $wrapperTargets += @{
+        Label = 'neoforge base wrapper'
+        Path  = Join-Path $pluginDir "src\main\resources\fabric-$McVersion-base\neoforge\workspacebase\gradle\wrapper\gradle-wrapper.properties"
     }
 }
 

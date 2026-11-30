@@ -40,7 +40,7 @@
   "depends": {
 	"fabricloader": ">=0.20.1",
 	"minecraft": "~${generator.getGeneratorMinecraftVersion()}",
-	"java": ">=21",
+	"java": ">=25",
 	"fabric-api": "*"<#if w.getGElementsOfType('config')?size != 0>,"forgeconfigapiport": ">=21.11.1"</#if><#if settings.getRequiredMods()?has_content>,</#if>
 	<#list settings.getRequiredMods() as e>
 	"${e}": "${(settings.getVersionRange(e) == '[0,)')?then('*', settings.getVersionRange(e))}"<#sep>,

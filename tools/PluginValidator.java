@@ -28,8 +28,8 @@ import java.util.stream.Stream;
  *   <li>every YAML document parses with SnakeYAML Engine 3.2 (the parser used by MCreator 2026.3);</li>
  *   <li>every {@code <#include>} and {@code <@addTemplate>} target exists in the plugin tree;</li>
  *   <li>every {@code template:} reference from a definition/generator file resolves to a file;</li>
- *   <li>obfuscated-1.21.11 build invariants: Java 21 class files, official Mojang mappings,
- *       Loom remapping plugin, data pack format 94.1, Fabric Loader 0.20.1.</li>
+ *   <li>obfuscated-1.21.11 build invariants: Java 25 class files, official Mojang mappings,
+ *       Loom 1.19 remapping plugin, Gradle 9.9.2, data pack format 94.1, Fabric Loader 0.20.1.</li>
  * </ul>
  *
  * <p>Exit code 0 means no errors were found. Warnings are reported but do not fail the run.
@@ -42,6 +42,9 @@ public final class PluginValidator {
 
     private static final String GENERATOR_DIR = "fabric-1.21.11";
     private static final String BASE_DIR = "fabric-1.21.11-base";
+    private static final String JAVA_VERSION = "25";
+    private static final String GRADLE_VERSION = "9.9.2";
+    private static final String LOOM_VERSION = "1.19-SNAPSHOT";
 
     private final Path resources;
     private final List<String> errors = new ArrayList<>();
@@ -250,16 +253,17 @@ public final class PluginValidator {
             if (!modJson.contains("\"fabricloader\": \">=0.20.1\"")) {
                 errors.add("fabric.mod.json must require fabricloader >=0.20.1");
             }
-            if (!modJson.contains("\"java\": \">=21\"")) {
-                errors.add("fabric.mod.json must require java >=21 (Minecraft 1.21.11 runtime)");
+            if (!modJson.contains("\"java\": \">=" + JAVA_VERSION + "\"")) {
+                errors.add("fabric.mod.json must require java >=" + JAVA_VERSION
+                        + " for the configured output runtime");
             }
         }
 
         String mixin = read(GENERATOR_DIR + "/templates/modbase/mixin.json.ftl");
         if (mixin == null) {
             errors.add("missing mixin.json template");
-        } else if (!mixin.contains("JAVA_21")) {
-            errors.add("mixin.json compatibilityLevel must be JAVA_21 for Minecraft 1.21.11");
+        } else if (!mixin.contains("JAVA_" + JAVA_VERSION)) {
+            errors.add("mixin.json compatibilityLevel must be JAVA_" + JAVA_VERSION);
         }
 
         String accessWidener = read(GENERATOR_DIR + "/templates/modbase/accesswidener.ftl");
@@ -280,14 +284,20 @@ public final class PluginValidator {
             if (!workspace.contains("net.fabricmc.fabric-loom-remap")) {
                 errors.add("workspace build must use the Loom remapping plugin for obfuscated 1.21.11");
             }
+            if (!workspace.contains("version '" + LOOM_VERSION + "'")) {
+                errors.add("workspace build must use Fabric Loom " + LOOM_VERSION);
+            }
             if (!workspace.contains("loom.officialMojangMappings()")) {
                 errors.add("workspace build must declare official Mojang mappings");
             }
             if (!workspace.contains("fabric-loader:0.20.1")) {
                 errors.add("workspace build must pin Fabric Loader 0.20.1");
             }
-            if (!workspace.contains("release = 21")) {
-                errors.add("workspace build must target Java 21 bytecode");
+            if (!workspace.contains("release = " + JAVA_VERSION)) {
+                errors.add("workspace build must target Java " + JAVA_VERSION + " bytecode");
+            }
+            if (!workspace.contains("VERSION_" + JAVA_VERSION)) {
+                errors.add("workspace build must declare Java " + JAVA_VERSION + " source/target compatibility");
             }
             if (!workspace.contains("classTweaker v1 official") || !workspace.contains("classTweaker v1 named")) {
                 errors.add("workspace build must keep the class tweaker migration guard ('official' -> 'named')");
@@ -327,22 +337,29 @@ public final class PluginValidator {
             errors.add("NOTICE.md must attribute Fabric-Generator-MCreator and MCreator");
         }
 
-        String wrapper = read(GENERATOR_DIR + "/workspacebase/gradle/wrapper/gradle-wrapper.properties");
-        if (wrapper == null) {
-            errors.add("missing workspace gradle-wrapper.properties");
-        } else {
+        String expectedWrapper = "distributionUrl=https\\://services.gradle.org/distributions/gradle-"
+                + GRADLE_VERSION + "-bin.zip";
+        for (String wrapperPath : List.of(
+                GENERATOR_DIR + "/workspacebase/gradle/wrapper/gradle-wrapper.properties",
+                BASE_DIR + "/datapack/workspacebase/gradle/wrapper/gradle-wrapper.properties",
+                BASE_DIR + "/neoforge/workspacebase/gradle/wrapper/gradle-wrapper.properties")) {
+            String wrapper = read(wrapperPath);
+            if (wrapper == null) {
+                errors.add("missing " + wrapperPath);
+                continue;
+            }
             String activeDistribution = wrapper.lines()
                     .filter(line -> line.startsWith("distributionUrl="))
                     .findFirst()
                     .orElse("");
-            if (!activeDistribution.equals("distributionUrl=https\\://services.gradle.org/distributions/gradle-9.8.0-bin.zip")) {
-                errors.add("workspace wrapper must use the public Gradle distribution URL");
+            if (!activeDistribution.equals(expectedWrapper)) {
+                errors.add(wrapperPath + " must use Gradle " + GRADLE_VERSION + " from the public URL");
             }
             if (wrapper.contains("file\\:///")) {
-                errors.add("workspace wrapper must not contain a local file distribution URL");
+                errors.add(wrapperPath + " must not contain a local file distribution URL");
             }
             if (!wrapper.contains("validateDistributionUrl=true")) {
-                errors.add("workspace wrapper must validate the public Gradle distribution URL");
+                errors.add(wrapperPath + " must validate the public Gradle distribution URL");
             }
         }
 

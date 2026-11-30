@@ -26,7 +26,7 @@
 {
   "required": true,
   "package": "${package}.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "refmap": "${modid}.refmap.json",
   "mixins": [
 	<#list mixins as mixin>"${mixin}"<#sep>,</#list>

@@ -66,7 +66,7 @@ Write-Host "MCreator  : $McRoot"
 if (-not $SkipGradle) {
     $gradle = Get-Command gradle -ErrorAction SilentlyContinue
     if (-not $gradle) {
-        $localGradle = Join-Path $workspace 'caches\gradle-dist\gradle-9.8.0\bin\gradle.bat'
+        $localGradle = Join-Path $workspace 'caches\gradle-dist\gradle-9.9.2\bin\gradle.bat'
         if (Test-Path $localGradle) {
             $gradle = $localGradle
         }
@@ -99,7 +99,7 @@ $classpath = "$($freemarker.FullName);$($snakeyaml.FullName)"
 New-Item -ItemType Directory -Force $buildDir | Out-Null
 $javac = Join-Path $McRoot 'jdk\bin\javac.exe'
 if (-not (Test-Path $javac)) { $javac = 'javac' }
-& $javac -encoding UTF-8 --release 21 -classpath $classpath -d $buildDir (Join-Path $PSScriptRoot 'PluginValidator.java')
+& $javac -encoding UTF-8 --release 25 -classpath $classpath -d $buildDir (Join-Path $PSScriptRoot 'PluginValidator.java')
 if ($LASTEXITCODE -ne 0) {
     throw "javac failed (exit $LASTEXITCODE)"
 }
